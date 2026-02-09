@@ -1,0 +1,110 @@
+name: Accessibility CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  unit-tests:
+    name: Unit Tests & Rules Engine
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+      - run: npm ci
+      - run: npm run test:unit
+      - name: Upload coverage
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage-report
+          path: coverage/
+
+  quality-gate:
+    name: Accessibility Quality Gate
+    runs-on: ubuntu-latest
+    needs: unit-tests
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+      - run: npm ci
+      - run: npm run quality-gate
+      - name: Upload a11y report
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: a11y-quality-report
+          path: a11y-reports/
+
+  e2e-accessibility:
+    name: Playwright + axe-core
+    runs-on: ubuntu-latest
+    needs: unit-tests
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e -- --project=chromium
+      - name: Upload Playwright report
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright-report
+          path: playwright-report/
+
+  a11y-report:
+    name: Generate Report Summary
+    runs-on: ubuntu-latest
+    needs: [quality-gate, e2e-accessibility]
+    if: always()
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: a11y-quality-report
+          path: a11y-reports/
+      - name: Comment on PR
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const reports = fs.readdirSync('a11y-reports/')
+              .filter(f => f.endsWith('.json'))
+              .map(f => JSON.parse(fs.readFileSync(`a11y-reports/${f}`, 'utf-8')));
+
+            if (reports.length === 0) return;
+            const report = reports[reports.length - 1];
+            const s = report.summary;
+
+            const body = `## Aegis A11y Report
+
+            | Metric | Value |
+            |--------|-------|
+            | Score | ${s.avgScore}% |
+            | Critical | ${s.criticalCount} |
+            | High | ${s.highCount} |
+            | Total Violations | ${s.totalViolations} |
+            | Fixtures Checked | ${s.fixturesChecked} |
+
+            Standard: ${report.standard}
+            `;
+
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body
+            });

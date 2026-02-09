@@ -1,0 +1,93 @@
+{
+  "standard": "Enterprise Accessibility Standard 2026",
+  "basedOn": "WCAG 2.2 AA",
+  "version": "1.0.0",
+  "rules": [
+    {
+      "id": "interactive-must-have-name",
+      "description": "Interactive elements must have an accessible name",
+      "wcag": "4.1.2",
+      "severity": "critical",
+      "appliesTo": ["Button", "Link", "TextField", "TextArea", "CheckBox", "ChoicePicker", "RadioGroup", "Toggle", "Slider", "DateTimeInput", "Tabs"],
+      "requiredProps": ["aria-label", "aria-labelledby", "text", "label"]
+    },
+    {
+      "id": "form-input-must-have-label",
+      "description": "Form inputs must have visible labels, not just placeholders",
+      "wcag": "3.3.2",
+      "severity": "critical",
+      "appliesTo": ["TextField", "TextArea", "CheckBox", "ChoicePicker", "RadioGroup", "DateTimeInput", "Slider"],
+      "requiredProps": ["label", "aria-label"]
+    },
+    {
+      "id": "image-must-have-alt",
+      "description": "Images must have alt text or be marked as decorative",
+      "wcag": "1.1.1",
+      "severity": "high",
+      "appliesTo": ["Image", "Avatar"],
+      "requiredProps": ["alt", "aria-label", "decorative"]
+    },
+    {
+      "id": "heading-hierarchy",
+      "description": "Headings must not skip levels (h1 → h2 → h3)",
+      "wcag": "1.3.1",
+      "severity": "high",
+      "appliesTo": ["Heading"],
+      "requiredProps": ["level"]
+    },
+    {
+      "id": "modal-must-have-title",
+      "description": "Modal dialogs must have an accessible title",
+      "wcag": "4.1.2",
+      "severity": "critical",
+      "appliesTo": ["Modal"],
+      "requiredProps": ["aria-label", "aria-labelledby", "title"]
+    },
+    {
+      "id": "link-must-be-descriptive",
+      "description": "Links must have descriptive text, not generic labels",
+      "wcag": "2.4.4",
+      "severity": "medium",
+      "appliesTo": ["Link"],
+      "requiredProps": ["text", "aria-label"]
+    },
+    {
+      "id": "form-must-have-submit",
+      "description": "Forms should have a clearly labeled submit action",
+      "wcag": "3.2.2",
+      "severity": "medium",
+      "appliesTo": ["Form"],
+      "requiredProps": []
+    },
+    {
+      "id": "live-region-must-have-aria-live",
+      "description": "Dynamic content regions must use aria-live for screen reader announcements",
+      "wcag": "4.1.3",
+      "severity": "high",
+      "appliesTo": ["Alert", "ProgressBar"],
+      "requiredProps": ["aria-live"]
+    },
+    {
+      "id": "table-must-have-headers",
+      "description": "Data tables must have header cells",
+      "wcag": "1.3.1",
+      "severity": "high",
+      "appliesTo": ["Table"],
+      "requiredProps": ["headers", "aria-label"]
+    },
+    {
+      "id": "required-fields-must-be-indicated",
+      "description": "Required form fields must be clearly indicated",
+      "wcag": "3.3.2",
+      "severity": "medium",
+      "appliesTo": ["TextField", "TextArea", "ChoicePicker", "DateTimeInput"],
+      "requiredProps": []
+    }
+  ],
+  "slas": {
+    "critical": "7 days",
+    "high": "30 days",
+    "medium": "90 days",
+    "low": "backlog"
+  }
+}
